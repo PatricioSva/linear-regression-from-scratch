@@ -21,7 +21,7 @@ The main objective is to understand how a machine learning model learns from dat
 - Reproducible training and testing split.
 - Training loss visualization.
 - Prediction visualization.
-- Nine automated tests.
+- Ten automated tests.
 - Data leakage prevention test.
 
 ## Mathematical Foundations
@@ -72,13 +72,13 @@ The small dataset does not support reliable conclusions about model generalizati
 
 ```text
 main.py
-modelo.py
-avaliacao.py
+model.py
+evaluation.py
 tests/
-├── test_modelo.py
-└── test_avaliacao.py
-resultados/
-REGISTRO.md
+├── test_model.py
+└── test_evaluation.py
+results/
+DEVELOPMENT_LOG.md
 requirements.txt
 README.md
 ```
@@ -128,3 +128,18 @@ Machine Learning · Artificial Intelligence · Applied Mathematics
 
 [GitHub](https://github.com/PatricioSva) |
 [LinkedIn](https://www.linkedin.com/in/alysson-henrique-patrício-da-silva-596657449/)
+
+
+## Experiment Visualizations
+
+### Linear Regression Predictions
+
+![Predictions](results/predictions_v0_2_0.png)
+
+### Training Loss
+
+![Training Loss](results/loss_v0_2_0.png)
+
+For further details, see the
+[Experiment Report](results/evaluation_v0_2_0.md)
+and [Development Log](DEVELOPMENT_LOG.md).

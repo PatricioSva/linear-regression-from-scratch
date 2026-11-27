@@ -1,79 +1,169 @@
-"""Projeto 001, versão 0.2.0: aprendizado e avaliação em dados separados."""
+
+"""Project 001, version 0.2.0: linear regression training and evaluation."""
+
 from pathlib import Path
 
 import matplotlib
-matplotlib.use('Agg')
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from avaliacao import (
-    erro_absoluto_medio,
-    erro_quadratico_medio,
-    separar_treino_teste,
+from evaluation import (
+    mean_absolute_error,
+    mean_squared_error,
+    train_test_split,
 )
-from modelo import RegressaoLinear
+
+from model import LinearRegression
 
 
-def executar():
-    # Exemplos fictícios. Os índices 2 e 5 correspondem a 3 e 6 horas.
-    horas = [1, 2, 3, 4, 5, 6, 7]
-    notas = [22, 31, 43, 49, 63, 70, 83]
-    treino_x, treino_y, teste_x, teste_y = separar_treino_teste(
-        horas, notas, indices_teste=[2, 5]
+def run():
+
+    # Synthetic dataset.
+    hours = [1, 2, 3, 4, 5, 6, 7]
+    scores = [22, 31, 43, 49, 63, 70, 83]
+
+    # Separate training and testing observations.
+    train_x, train_y, test_x, test_y = train_test_split(
+        hours, scores, test_indices=[2, 5]
     )
 
-    modelo = RegressaoLinear(taxa_aprendizado=0.01, epocas=3000)
-    modelo.treinar(treino_x, treino_y)  # O teste NÃO participa do ajuste.
+    # Train exclusively on the training dataset.
+    model = LinearRegression(
+        learning_rate=0.01,
+        epochs=3000
+    )
 
-    treino_previsto = [modelo.prever(x) for x in treino_x]
-    teste_previsto = [modelo.prever(x) for x in teste_x]
-    mse_treino = erro_quadratico_medio(treino_y, treino_previsto)
-    mse_teste = erro_quadratico_medio(teste_y, teste_previsto)
-    mae_treino = erro_absoluto_medio(treino_y, treino_previsto)
-    mae_teste = erro_absoluto_medio(teste_y, teste_previsto)
+    model.fit(train_x, train_y)
 
-    print('Projeto 001 | Versão 0.2.0 | Dados simulados')
-    print(f'Treinamento: {len(treino_x)} exemplos | Teste: {len(teste_x)} exemplos')
-    print(f'Peso: {modelo.peso:.4f} | Viés: {modelo.vies:.4f}')
-    print(f'MSE treino: {mse_treino:.4f} | MSE teste: {mse_teste:.4f}')
-    print(f'MAE treino: {mae_treino:.4f} | MAE teste: {mae_teste:.4f}')
-    print(f'Previsão para 8 horas (extrapolação): {modelo.prever(8):.2f}')
-    print('Aviso: apenas 2 exemplos de teste; não indica desempenho real.')
+    # Generate predictions.
+    train_predictions = [
+        model.predict(x) for x in train_x
+    ]
 
-    saida = Path(__file__).resolve().parent / 'resultados'
-    saida.mkdir(exist_ok=True)
+    test_predictions = [
+        model.predict(x) for x in test_x
+    ]
 
+    # Calculate evaluation metrics.
+    train_mse = mean_squared_error(
+        train_y, train_predictions
+    )
+
+    test_mse = mean_squared_error(
+        test_y, test_predictions
+    )
+
+    train_mae = mean_absolute_error(
+        train_y, train_predictions
+    )
+
+    test_mae = mean_absolute_error(
+        test_y, test_predictions
+    )
+
+    # Display experiment results.
+    print("Project 001 | Version 0.2.0 | Synthetic data")
+
+    print(
+        f"Training: {len(train_x)} samples | "
+        f"Testing: {len(test_x)} samples"
+    )
+
+    print(
+        f"Weight: {model.weight:.4f} | "
+        f"Bias: {model.bias:.4f}"
+    )
+
+    print(
+        f"Training MSE: {train_mse:.4f} | "
+        f"Test MSE: {test_mse:.4f}"
+    )
+
+    print(
+        f"Training MAE: {train_mae:.4f} | "
+        f"Test MAE: {test_mae:.4f}"
+    )
+
+    print(
+        f"Prediction for 8 hours (extrapolation): "
+        f"{model.predict(8):.2f}"
+    )
+
+    print(
+        "Warning: only two test samples; "
+        "results do not establish real-world performance."
+    )
+
+    # Create the results directory.
+    output_dir = Path(__file__).resolve().parent / "results"
+    output_dir.mkdir(exist_ok=True)
+
+    # Visualize predictions and dataset split.
     plt.figure()
-    plt.scatter(treino_x, treino_y, marker='o', label='Treinamento (5)')
-    plt.scatter(teste_x, teste_y, marker='x', s=85, label='Teste (2)')
-    plt.plot(horas, [modelo.prever(x) for x in horas], label='Regressão treinada')
-    plt.xlabel('Horas de estudo (simuladas)')
-    plt.ylabel('Nota (simulada)')
-    plt.title('Regressão linear: treino versus teste')
+
+    plt.scatter(
+        train_x, train_y,
+        marker="o",
+        label="Training (5)"
+    )
+
+    plt.scatter(
+        test_x, test_y,
+        marker="x",
+        s=85,
+        label="Testing (2)"
+    )
+
+    plt.plot(
+        hours,
+        [model.predict(x) for x in hours],
+        label="Fitted Regression Line"
+    )
+
+    plt.xlabel("Study Hours (Synthetic)")
+    plt.ylabel("Score (Synthetic)")
+    plt.title("Linear Regression: Training vs. Testing")
     plt.legend()
     plt.tight_layout()
-    plt.savefig(saida / 'previsoes_v0_2_0.png')
+
+    plt.savefig(
+        output_dir / "predictions_v0_2_0.png"
+    )
+
     plt.close()
 
+    # Visualize training loss.
     plt.figure()
-    plt.plot(range(1, len(modelo.historico) + 1), modelo.historico)
-    plt.xlabel('Época')
-    plt.ylabel('MSE no treino')
-    plt.title('Erro de treinamento ao longo das épocas')
+
+    plt.plot(
+        range(1, len(model.loss_history) + 1),
+        model.loss_history
+    )
+
+    plt.xlabel("Epoch")
+    plt.ylabel("Training MSE")
+    plt.title("Training Loss over Epochs")
     plt.tight_layout()
-    plt.savefig(saida / 'erro_v0_2_0.png')
+
+    plt.savefig(
+        output_dir / "loss_v0_2_0.png"
+    )
+
     plt.close()
-    print('Gráficos atualizados em resultados/')
+
+    print("Charts saved in results/")
 
     return {
-        'modelo': modelo,
-        'treino_x': treino_x,
-        'teste_x': teste_x,
-        'mse_treino': mse_treino,
-        'mse_teste': mse_teste,
-        'mae_treino': mae_treino,
-        'mae_teste': mae_teste,
+        "model": model,
+        "train_x": train_x,
+        "test_x": test_x,
+        "train_mse": train_mse,
+        "test_mse": test_mse,
+        "train_mae": train_mae,
+        "test_mae": test_mae,
     }
 
 
-if __name__ == '__main__':
-    executar()
+if __name__ == "__main__":
+    run()
